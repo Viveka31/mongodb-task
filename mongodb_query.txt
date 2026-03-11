@@ -1,0 +1,133 @@
+
+use zen_class;
+
+// 1️ Create Collections
+db.createCollection("users");
+db.createCollection("codekata");
+db.createCollection("attendance");
+db.createCollection("topics");
+db.createCollection("tasks");
+db.createCollection("company_drives");
+db.createCollection("mentors");
+
+// 2️ Insert Sample Data
+
+// --- users ---
+db.users.insertMany([
+  { name: "Arun", email: "arun@email.com", batch: "Zen Batch 1", joined_date: ISODate("2020-10-01") },
+  { name: "Karthik", email: "karthik@email.com", batch: "Zen Batch 1", joined_date: ISODate("2020-10-02") },
+  { name: "Divya", email: "divya@email.com", batch: "Zen Batch 2", joined_date: ISODate("2020-09-25") },
+  { name: "Sakthi", email: "sakthi@email.com", batch: "Zen Batch 2", joined_date: ISODate("2020-10-05") },
+  { name: "Praveen", email: "praveen@email.com", batch: "Zen Batch 1", joined_date: ISODate("2020-10-10") },
+  { name: "Meena", email: "meena@email.com", batch: "Zen Batch 2", joined_date: ISODate("2020-10-12") },
+  { name: "Ramesh", email: "ramesh@email.com", batch: "Zen Batch 1", joined_date: ISODate("2020-10-15") }
+]);
+
+// --- mentors ---
+db.mentors.insertMany([
+  { name: "Ravi Mentor", mentees: [] },
+  { name: "Meena Mentor", mentees: [] }
+]);
+
+// Update users with mentor references
+let users = db.users.find().toArray();
+let mentors = db.mentors.find().toArray();
+
+// Assign mentors manually (just example)
+db.users.updateOne({ _id: users[0]._id }, { $set: { mentor_id: mentors[0]._id } });
+db.users.updateOne({ _id: users[1]._id }, { $set: { mentor_id: mentors[1]._id } });
+db.users.updateOne({ _id: users[2]._id }, { $set: { mentor_id: mentors[0]._id } });
+db.users.updateOne({ _id: users[3]._id }, { $set: { mentor_id: mentors[1]._id } });
+db.users.updateOne({ _id: users[4]._id }, { $set: { mentor_id: mentors[0]._id } });
+db.users.updateOne({ _id: users[5]._id }, { $set: { mentor_id: mentors[1]._id } });
+db.users.updateOne({ _id: users[6]._id }, { $set: { mentor_id: mentors[0]._id } });
+
+// Update mentors with mentees array
+db.mentors.updateOne({ _id: mentors[0]._id }, { $set: { mentees: [users[0]._id, users[2]._id, users[4]._id, users[6]._id] } });
+db.mentors.updateOne({ _id: mentors[1]._id }, { $set: { mentees: [users[1]._id, users[3]._id, users[5]._id] } });
+
+// --- topics ---
+db.topics.insertMany([
+  { topic: "MongoDB Aggregation", date: ISODate("2020-10-20") },
+  { topic: "Node.js Basics", date: ISODate("2020-10-15") },
+  { topic: "Express Routing", date: ISODate("2020-09-28") },
+  { topic: "React Hooks", date: ISODate("2020-10-18") },
+  { topic: "CSS Flexbox", date: ISODate("2020-10-12") },
+  { topic: "JavaScript ES6", date: ISODate("2020-10-10") },
+  { topic: "REST API Design", date: ISODate("2020-10-22") }
+]);
+
+let topics = db.topics.find().toArray();
+
+// --- tasks ---
+db.tasks.insertMany([
+  { topic_id: topics[0]._id, task: "Aggregation Pipeline Task", date: ISODate("2020-10-21"), submissions: [{ user_id: users[0]._id, submitted: true }, { user_id: users[1]._id, submitted: false }] },
+  { topic_id: topics[1]._id, task: "Node.js Project", date: ISODate("2020-10-16"), submissions: [{ user_id: users[2]._id, submitted: true }, { user_id: users[3]._id, submitted: true }] },
+  { topic_id: topics[3]._id, task: "React Hooks Assignment", date: ISODate("2020-10-19"), submissions: [{ user_id: users[4]._id, submitted: false }, { user_id: users[5]._id, submitted: true }] },
+  { topic_id: topics[4]._id, task: "CSS Flexbox Task", date: ISODate("2020-10-13"), submissions: [{ user_id: users[6]._id, submitted: false }] },
+  { topic_id: topics[5]._id, task: "JavaScript ES6 Quiz", date: ISODate("2020-10-11"), submissions: [{ user_id: users[0]._id, submitted: true }] },
+  { topic_id: topics[6]._id, task: "REST API Assignment", date: ISODate("2020-10-23"), submissions: [{ user_id: users[1]._id, submitted: false }] },
+  { topic_id: topics[2]._id, task: "Express Routing Task", date: ISODate("2020-09-29"), submissions: [{ user_id: users[2]._id, submitted: true }] }
+]);
+
+// --- attendance ---
+db.attendance.insertMany([
+  { user_id: users[0]._id, topic_id: topics[0]._id, date: ISODate("2020-10-20"), status: "present" },
+  { user_id: users[1]._id, topic_id: topics[0]._id, date: ISODate("2020-10-20"), status: "absent" },
+  { user_id: users[2]._id, topic_id: topics[1]._id, date: ISODate("2020-10-15"), status: "absent" },
+  { user_id: users[3]._id, topic_id: topics[1]._id, date: ISODate("2020-10-15"), status: "present" },
+  { user_id: users[4]._id, topic_id: topics[3]._id, date: ISODate("2020-10-18"), status: "present" },
+  { user_id: users[5]._id, topic_id: topics[3]._id, date: ISODate("2020-10-18"), status: "absent" },
+  { user_id: users[6]._id, topic_id: topics[4]._id, date: ISODate("2020-10-12"), status: "absent" }
+]);
+
+// --- codekata ---
+db.codekata.insertMany([
+  { user_id: users[0]._id, problems_solved: 120, last_updated: ISODate("2020-10-25") },
+  { user_id: users[1]._id, problems_solved: 95, last_updated: ISODate("2020-10-22") },
+  { user_id: users[2]._id, problems_solved: 80, last_updated: ISODate("2020-10-20") },
+  { user_id: users[3]._id, problems_solved: 150, last_updated: ISODate("2020-10-28") },
+  { user_id: users[4]._id, problems_solved: 60, last_updated: ISODate("2020-10-23") },
+  { user_id: users[5]._id, problems_solved: 110, last_updated: ISODate("2020-10-24") },
+  { user_id: users[6]._id, problems_solved: 70, last_updated: ISODate("2020-10-21") }
+]);
+
+// --- company_drives ---
+db.company_drives.insertMany([
+  { company: "Amazon", drive_date: ISODate("2020-10-25"), students_appeared: [users[0]._id, users[2]._id] },
+  { company: "Google", drive_date: ISODate("2020-10-20"), students_appeared: [users[1]._id, users[3]._id] },
+  { company: "Microsoft", drive_date: ISODate("2020-10-28"), students_appeared: [users[4]._id, users[5]._id] },
+  { company: "Infosys", drive_date: ISODate("2020-10-15"), students_appeared: [users[6]._id] }
+]);
+
+// ==========================
+// QUERIES
+// ==========================
+
+// 1️ Topics and tasks taught in October
+db.topics.find({ date: { $gte: ISODate("2020-10-01"), $lte: ISODate("2020-10-31") } });
+db.tasks.find({ date: { $gte: ISODate("2020-10-01"), $lte: ISODate("2020-10-31") } });
+
+// 2️ Company drives between 15 Oct and 31 Oct
+db.company_drives.find({ drive_date: { $gte: ISODate("2020-10-15"), $lte: ISODate("2020-10-31") } });
+
+// 3️ Company drives with students appeared
+db.company_drives.aggregate([
+  { $lookup: { from: "users", localField: "students_appeared", foreignField: "_id", as: "students" } }
+]);
+
+// 4️ Number of problems solved by user
+db.codekata.find({ user_id: users[0]._id }, { problems_solved: 1 });
+
+// 5️ Mentors with mentee count > 1
+db.mentors.aggregate([
+  { $project: { name: 1, mentee_count: { $size: "$mentees" } } },
+  { $match: { mentee_count: { $gt: 1 } } }
+]);
+
+// 6️ Users absent and task not submitted between 15 Oct – 31 Oct
+db.attendance.aggregate([
+  { $match: { status: "absent", date: { $gte: ISODate("2020-10-15"), $lte: ISODate("2020-10-31") } } },
+  { $lookup: { from: "tasks", localField: "user_id", foreignField: "submissions.user_id", as: "task_info" } },
+  { $project: { user_id: 1, date: 1, task_info: { $filter: { input: "$task_info", as: "t", cond: { $eq: ["$$t.submissions.submitted", false] } } } } }
+]);
